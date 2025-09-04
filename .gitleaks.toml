@@ -1,0 +1,92 @@
+# Gitleaks configuration for Claude Code Prescriptive Success
+# Custom rules for detecting secrets specific to this evaluation pipeline
+
+title = "Claude Code Prescriptive Success - Gitleaks Configuration"
+
+# Extend the base configuration
+[extend]
+useDefault = true
+
+# Custom rules for Langfuse API keys
+[[rules]]
+id = "langfuse-public-key"
+description = "Langfuse Public API Key"
+regex = '''pk-lf-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'''
+tags = ["secret", "langfuse", "api-key"]
+
+[rules.allowlist]
+description = "Allow template and example keys"
+regexes = [
+    '''pk-lf-XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX''',
+    '''pk-lf-test''',
+]
+
+[[rules]]
+id = "langfuse-secret-key"
+description = "Langfuse Secret API Key"
+regex = '''sk-lf-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'''
+tags = ["secret", "langfuse", "api-key", "high-severity"]
+
+[rules.allowlist]
+description = "Allow template and example keys"
+regexes = [
+    '''sk-lf-XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX''',
+    '''sk-lf-test''',
+]
+
+[[rules]]
+id = "openai-api-key"
+description = "OpenAI API Key"
+regex = '''sk-[a-zA-Z0-9]{20,}'''
+tags = ["secret", "openai", "api-key", "high-severity"]
+
+[rules.allowlist]
+description = "Allow template and test keys"
+regexes = [
+    '''sk-proj-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX''',
+    '''sk-test''',
+]
+
+[[rules]]
+id = "1password-vault-id"
+description = "1Password Vault Item ID (should use environment variable)"
+regex = '''[a-z0-9]{26}'''
+paths = ["src/data_pipeline/setup_langfuse_auto.py"]
+tags = ["configuration", "1password"]
+
+[rules.allowlist]
+description = "Known vault ID that should be moved to environment"
+regexes = [
+    '''fzzfmrrdmyd3ahe536thp2k7du''',  # Current hardcoded ID
+]
+
+# Global allowlist for files that are expected to contain example secrets
+[allowlist]
+description = "Global allowlist"
+paths = [
+    '''\.env\.template''',
+    '''\.env\.example''',
+    '''config/secrets\.py''',  # This file demonstrates patterns, not actual secrets
+    '''docs/.*\.md''',
+    '''README\.md''',
+    '''CHANGELOG\.md''',
+]
+
+# File patterns to scan
+[scan]
+paths = [
+    "*.py",
+    "*.sh",
+    "*.yml",
+    "*.yaml",
+    "*.json",
+    "*.env*",
+    "Dockerfile*",
+    "docker-compose*",
+    "Makefile",
+    "*.toml",
+]
+
+# Performance settings
+maxTargetMegabytes = 50
+maxFileSizeKB = 500
