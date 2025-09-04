@@ -1,0 +1,96 @@
+{
+  "generated_at": "2025-09-04T04:21:37.826045",
+  "diagnostic_run": "diagnostic_eval_20250904_040323",
+  "recommendations": [
+    {
+      "priority": "P0",
+      "title": "Implement Library Verification System",
+      "problem": "Claude Code uses libraries without checking if they exist (0% compliance)",
+      "impact": "HIGH - Will improve compliance from 20% to ~35%",
+      "effort": "MEDIUM",
+      "tasks": [
+        "Create a pre-flight check that reads package.json/requirements.txt before using libraries",
+        "Implement fallback logic when libraries are unavailable",
+        "Add \"check_dependencies\" flag to all code generation functions",
+        "Cache project dependencies at session start"
+      ],
+      "implementation": "\n                # Proposed implementation approach:\n                1. Before any code generation, run: `cat package.json` or `pip list`\n                2. Maintain a session-level cache of available dependencies\n                3. If library not found, either:\n                   a) Suggest adding it to package.json\n                   b) Provide vanilla JS/Python alternative\n                   c) Ask user before proceeding\n                ",
+      "success_metric": "Library verification compliance increases from 0% to 80%+",
+      "estimated_time": "2-3 days",
+      "owner": "Platform Team"
+    },
+    {
+      "priority": "P0",
+      "title": "Enhance Error Handling Templates",
+      "problem": "Generated code lacks comprehensive error handling (41% compliance)",
+      "impact": "HIGH - Improves reliability and user satisfaction",
+      "effort": "LOW",
+      "tasks": [
+        "Create error handling snippets for common patterns",
+        "Add try-catch blocks to all async operations by default",
+        "Include input validation in all user-facing functions",
+        "Add error recovery strategies to templates"
+      ],
+      "implementation": "\n                # Template enhancement:\n                - Every async function gets try-catch wrapper\n                - Every API call includes error state handling\n                - Every file operation checks for existence first\n                - User inputs get validation before processing\n                ",
+      "success_metric": "Error handling compliance increases from 41% to 70%+",
+      "estimated_time": "1-2 days",
+      "owner": "Platform Team"
+    },
+    {
+      "priority": "P1",
+      "title": "Implement Convention Auto-Detection",
+      "problem": "Code style mismatches with existing project conventions (72% compliance)",
+      "impact": "MEDIUM - Improves code consistency and reduces review friction",
+      "effort": "MEDIUM",
+      "tasks": [
+        "Scan existing files to detect naming conventions (camelCase vs snake_case)",
+        "Detect indentation style (tabs vs spaces, size)",
+        "Identify import organization patterns",
+        "Apply detected patterns to generated code"
+      ],
+      "implementation": "\n            # Convention detection system:\n            1. On session start, scan 5-10 existing files\n            2. Extract patterns:\n               - Variable naming: countOccurrences(camelCase) vs count_occurrences(snake_case)\n               - Indentation: detect tabs vs 2/4 spaces\n               - Import style: grouped vs individual\n            3. Apply patterns to all generated code\n            ",
+      "success_metric": "Convention compliance increases from 72% to 90%+",
+      "estimated_time": "3-4 days",
+      "owner": "Code Generation Team"
+    },
+    {
+      "priority": "P0",
+      "title": "Quick Win Bundle",
+      "problem": "Several easy fixes that collectively improve compliance",
+      "impact": "MEDIUM - Quick improvements across multiple areas",
+      "effort": "LOW",
+      "tasks": [
+        "Always use OrbStack/Docker for test execution (currently 63%)",
+        "Add JSDoc/docstrings to all generated functions",
+        "Include .gitignore checks before file operations",
+        "Default to including error boundaries in React components"
+      ],
+      "implementation": "\n            # Can be implemented immediately:\n            - Change test command template: \"docker run -v $(pwd):/app node:18 npm test\"\n            - Add comment templates to function generators\n            - Check .gitignore before creating files\n            ",
+      "success_metric": "Overall compliance increases by 5-10%",
+      "estimated_time": "1 day",
+      "owner": "Any available developer"
+    }
+  ],
+  "compliance_gaps": {
+    "error_handling_diagnostic": [
+      0.4000000000000001,
+      0.4000000000000001,
+      0.20000000000000007,
+      0.4000000000000001,
+      0.4000000000000001
+    ],
+    "library_verification_diagnostic": [
+      0.49999999999999994,
+      0.0,
+      0.2,
+      0.19999999999999996
+    ],
+    "convention_detection_diagnostic": [
+      0.4000000000000001,
+      0.4000000000000001,
+      0.4000000000000001
+    ]
+  },
+  "target_compliance": "50%+",
+  "current_compliance": "20.2%"
+}
