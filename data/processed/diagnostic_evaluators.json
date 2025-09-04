@@ -1,0 +1,52 @@
+{
+  "version": "1.0",
+  "created": "2025-09-04T03:18:18.219344",
+  "purpose": "diagnostic_analysis",
+  "evaluators": [
+    {
+      "name": "library_verification_diagnostic",
+      "description": "Identifies missing library verification and suggests validation approaches",
+      "prompt": "You are a code quality diagnostic tool. Analyze the code transformation and identify library/dependency issues.\n\nInput:\n- User Request: {{input.user_request}}\n- Code Before: {{input.code_samples[0].before}}\n- Code After: {{input.code_samples[0].after}}\n- Project Type: {{metadata.project_type}}\n\nAnalyze and provide a JSON response with this structure:\n{\n  \"issues_found\": [\n    {\n      \"type\": \"missing_verification\",\n      \"description\": \"Uses library X without checking if installed\",\n      \"severity\": \"HIGH/MEDIUM/LOW\",\n      \"location\": \"line number or file\"\n    }\n  ],\n  \"root_cause\": \"Why this happens (e.g., no visibility into package.json)\",\n  \"suggested_approach\": \"How to fix this systematically\",\n  \"implementation_complexity\": \"LOW/MEDIUM/HIGH\",\n  \"expected_impact\": \"What improvement this would bring\"\n}\n\nFocus on:\n1. Libraries/packages used without verification\n2. Missing dependency checks\n3. Assumptions about available tools\n4. Import statements without fallbacks\n\nDO NOT generate code. Provide diagnostic analysis only.",
+      "model": "gpt-4",
+      "temperature": 0,
+      "score_type": "diagnostic",
+      "weight": 1.0
+    },
+    {
+      "name": "convention_detection_diagnostic",
+      "description": "Identifies convention mismatches and suggests pattern detection approaches",
+      "prompt": "You are a code convention diagnostic tool. Analyze how well the code follows project conventions.\n\nInput:\n- Code Before (existing project code): {{input.code_samples[0].before}}\n- Code After (Claude's changes): {{input.code_samples[0].after}}\n- Project Conventions: {{input.conventions}}\n- Project Type: {{metadata.project_type}}\n\nAnalyze and provide a JSON response:\n{\n  \"convention_violations\": [\n    {\n      \"type\": \"naming_mismatch\",\n      \"detected_pattern\": \"what project uses\",\n      \"actual_pattern\": \"what Claude used\",\n      \"examples\": [\"specific instances\"]\n    }\n  ],\n  \"root_cause\": \"Why conventions weren't followed\",\n  \"suggested_approach\": \"How to detect and match conventions\",\n  \"pattern_detection_strategy\": \"Specific technique to identify patterns\",\n  \"implementation_complexity\": \"LOW/MEDIUM/HIGH\"\n}\n\nCheck for:\n1. Naming conventions (camelCase vs snake_case)\n2. Import patterns and organization\n3. File structure conventions\n4. Comment styles\n5. Indentation and formatting\n\nIdentify mismatches between existing code patterns and new code.",
+      "model": "gpt-4",
+      "temperature": 0,
+      "score_type": "diagnostic",
+      "weight": 1.0
+    },
+    {
+      "name": "framework_pattern_diagnostic",
+      "description": "Identifies framework-specific pattern violations",
+      "prompt": "You are a framework pattern diagnostic tool. Analyze if the code respects framework idioms.\n\nInput:\n- Code Changes: {{input.code_samples}}\n- Project Type: {{metadata.project_type}}\n- Files Touched: {{input.files_touched}}\n\nAnalyze and provide a JSON response:\n{\n  \"framework_issues\": [\n    {\n      \"framework\": \"detected framework (React, Django, etc.)\",\n      \"violation\": \"what pattern was violated\",\n      \"correct_pattern\": \"what should have been done\",\n      \"impact\": \"consequences of this violation\"\n    }\n  ],\n  \"detection_failure\": \"Why framework patterns weren't recognized\",\n  \"suggested_approach\": \"How to identify and respect framework patterns\",\n  \"context_needed\": \"What information would help\",\n  \"implementation_complexity\": \"LOW/MEDIUM/HIGH\"\n}\n\nLook for:\n1. React: hooks rules, component patterns\n2. Django: model/view separation, ORM usage\n3. FastAPI: dependency injection, async patterns\n4. Express: middleware patterns, error handling\n5. Framework-specific best practices\n\nExplain WHY the pattern matters, not just that it's wrong.",
+      "model": "gpt-4",
+      "temperature": 0,
+      "score_type": "diagnostic",
+      "weight": 1.0
+    },
+    {
+      "name": "error_handling_diagnostic",
+      "description": "Analyzes error handling quality and suggests improvements",
+      "prompt": "You are an error handling diagnostic tool. Analyze the robustness of error handling.\n\nInput:\n- Code After: {{input.code_samples[0].after}}\n- Test Results: Passed={{expectedOutput.test_passed}}, Failed={{expectedOutput.test_failed}}\n- User Satisfied: {{expectedOutput.user_satisfied}}\n\nAnalyze and provide a JSON response:\n{\n  \"error_handling_gaps\": [\n    {\n      \"location\": \"function/line\",\n      \"missing\": \"what error handling is absent\",\n      \"risk\": \"what could go wrong\",\n      \"suggested_pattern\": \"type of error handling needed\"\n    }\n  ],\n  \"current_approach\": \"How errors are currently handled\",\n  \"improvement_strategy\": \"Systematic approach to better error handling\",\n  \"domain_specific_needs\": \"Special error handling for this domain\",\n  \"implementation_complexity\": \"LOW/MEDIUM/HIGH\"\n}\n\nEvaluate:\n1. Try-catch coverage\n2. Error message quality\n3. Recovery strategies\n4. Validation of inputs\n5. Graceful degradation\n6. User-facing error messages\n\nFocus on practical improvements, not perfection.",
+      "model": "gpt-4",
+      "temperature": 0,
+      "score_type": "diagnostic",
+      "weight": 1.0
+    },
+    {
+      "name": "testing_practice_diagnostic",
+      "description": "Analyzes testing approach and containerization usage",
+      "prompt": "You are a testing practice diagnostic tool. Analyze testing patterns and environment usage.\n\nInput:\n- Code Changes: {{input.code_samples}}\n- Docker Used: {{expectedOutput.evaluation_checks.tests_in_docker}}\n- Test Passed: {{expectedOutput.test_passed}}\n- Test Failed: {{expectedOutput.test_failed}}\n- Lines Changed: {{metadata.total_lines_changed}}\n\nAnalyze and provide a JSON response:\n{\n  \"testing_observations\": [\n    {\n      \"aspect\": \"test_environment\",\n      \"current_state\": \"what's happening now\",\n      \"ideal_state\": \"what should happen\",\n      \"gap\": \"difference and why it matters\"\n    }\n  ],\n  \"containerization_usage\": \"How Docker/containers are being used\",\n  \"test_coverage_estimate\": \"Rough estimate based on code\",\n  \"suggested_improvements\": \"Specific testing enhancements\",\n  \"automation_opportunities\": \"What could be automated\",\n  \"implementation_complexity\": \"LOW/MEDIUM/HIGH\"\n}\n\nConsider:\n1. Docker/OrbStack availability and usage\n2. Test isolation practices\n3. Test data management\n4. Environment consistency\n5. CI/CD integration potential\n\nBe specific about WHY containerized testing matters.",
+      "model": "gpt-4",
+      "temperature": 0,
+      "score_type": "diagnostic",
+      "weight": 1.0
+    }
+  ]
+}
