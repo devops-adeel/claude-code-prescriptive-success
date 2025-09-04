@@ -1,0 +1,137 @@
+# Pre-commit hooks for Claude Code Prescriptive Success
+# Demonstrates library verification and error handling patterns
+# This configuration serves as both security tooling AND pedagogical infrastructure
+
+repos:
+  # Python dependency verification - addresses library_verification_diagnostic (49% compliance)
+  - repo: local
+    hooks:
+      - id: verify-dependencies
+        name: Verify Python dependencies
+        description: Ensures all required packages are available before code execution
+        entry: python3 -c "import sys; import pkg_resources; failed=False; 
+          for req in open('requirements.txt').read().splitlines(): 
+            try: pkg_resources.require(req)
+            except: print(f'Missing: {req}'); failed=True
+          sys.exit(1 if failed else 0)"
+        language: system
+        always_run: true
+        pass_filenames: false
+
+  # Check for missing imports - demonstrates error handling patterns
+  - repo: local
+    hooks:
+      - id: check-imports
+        name: Validate Python imports
+        description: Verifies all imports in Python files are resolvable
+        entry: python3 -c "
+          import ast
+          import sys
+          import importlib.util
+          
+          def check_file(filename):
+              with open(filename) as f:
+                  try:
+                      tree = ast.parse(f.read())
+                  except SyntaxError:
+                      return True
+              
+              for node in ast.walk(tree):
+                  if isinstance(node, ast.Import):
+                      for name in node.names:
+                          if importlib.util.find_spec(name.name) is None:
+                              print(f'{filename}: Missing import {name.name}')
+                              return False
+                  elif isinstance(node, ast.ImportFrom):
+                      if node.module and importlib.util.find_spec(node.module) is None:
+                          print(f'{filename}: Missing module {node.module}')
+                          return False
+              return True
+          
+          import sys
+          all_good = all(check_file(f) for f in sys.argv[1:])
+          sys.exit(0 if all_good else 1)"
+        language: system
+        types: [python]
+
+  # Standard pre-commit hooks for code quality
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: check-added-large-files
+        args: ['--maxkb=1000']
+        description: Prevent large files from being committed
+      - id: check-json
+        description: Validates JSON files
+      - id: check-yaml
+        description: Validates YAML files
+      - id: end-of-file-fixer
+        description: Ensures files end with newline
+      - id: trailing-whitespace
+        description: Removes trailing whitespace
+      - id: detect-private-key
+        description: Detects private keys
+
+  # Secrets detection - demonstrates security best practices
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.24.0
+    hooks:
+      - id: gitleaks
+        description: Detect secrets in code
+
+  # Python formatting with Black
+  - repo: https://github.com/psf/black
+    rev: 24.3.0
+    hooks:
+      - id: black
+        language_version: python3
+        description: Format Python code with Black
+
+  # Environment file validation
+  - repo: local
+    hooks:
+      - id: validate-env-template
+        name: Validate .env.template exists
+        description: Ensures secure environment pattern is documented
+        entry: sh -c 'test -f .env.template || (echo "Missing .env.template - demonstrates secure secrets pattern" && exit 1)'
+        language: system
+        always_run: true
+        pass_filenames: false
+
+  # Langfuse credentials check (without exposing actual values)
+  - repo: local
+    hooks:
+      - id: check-langfuse-config
+        name: Check Langfuse configuration
+        description: Verifies Langfuse is properly configured (without exposing secrets)
+        entry: python3 -c "
+          import os
+          errors = []
+          
+          # Check environment or .env file
+          if os.path.exists('.env'):
+              with open('.env') as f:
+                  content = f.read()
+                  if 'LANGFUSE_PUBLIC_KEY' not in content:
+                      errors.append('Missing LANGFUSE_PUBLIC_KEY in .env')
+                  if 'LANGFUSE_SECRET_KEY' not in content:
+                      errors.append('Missing LANGFUSE_SECRET_KEY in .env')
+                  if 'LANGFUSE_HOST' not in content:
+                      errors.append('Missing LANGFUSE_HOST in .env')
+          else:
+              if not all(k in os.environ for k in ['LANGFUSE_PUBLIC_KEY', 'LANGFUSE_SECRET_KEY']):
+                  errors.append('Missing Langfuse credentials - run: python3 src/data_pipeline/setup_langfuse_auto.py')
+          
+          if errors:
+              print('\\n'.join(errors))
+              exit(1)"
+        language: system
+        always_run: true
+        pass_filenames: false
+
+# Configuration demonstrates:
+# 1. Library verification (addresses 49% compliance issue)
+# 2. Error handling patterns (addresses 50% compliance issue)
+# 3. Security best practices (secret detection)
+# 4. Convention enforcement (formatting, file validation)
+# 5. Framework awareness (project-specific checks)
